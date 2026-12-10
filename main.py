@@ -649,7 +649,25 @@ def seperate(a,b, min_d, share = 0.5): # this took again way too long
     if share <1:
         b.pos = pb - push * (1 - share)
         b.rect.center = (round(b.pos.x), round(b.pos.y))
-
+def push_player_out(box):#fix for the bug where the player gets into the boss body
+    if not player.rect.colliderect(box):
+        return True
+    r = player.rect
+    options = [
+        (r.right - box.left, -(r.right - box.left), 0), #push left
+        (box.right - r.left, box.right - r.left, 0), # pish right
+        (r.bottom - box.top, 0, -(r.bottom - box.top)),
+        (box.bottom - r.top,0,box.bottom -r.top),
+    ]
+    options.sort(key=lambda i:i[0])
+    for _, mx, my in options:
+        moved = r.move(mx, my)
+        if screen_border.contains(moved):
+            player.rect.topleft = moved.topleft
+            player.fpos.update(player.rect.topleft)
+            player.pos.update(player.rect.center)
+            return True
+    return False # If player is stuck at the border
 def hurt_enemy(e, dmg, now):
     global score 
     e.hp -= dmg
@@ -728,7 +746,7 @@ def katana_hit(now): # i had topchange this after I added the Boss
             hurt_enemy(e, KATANA_DAMAGE, now)
 
 MAX_ENEMIES = 8
-BOSS_ONLY = True
+BOSS_ONLY = False
 def spawn_wave(n):
     if BOSS_ONLY:
         boss = Boss("bamboo_idle.png", width //2 - 93 , 150)
@@ -972,7 +990,7 @@ while running:
             weapon = 1
         if event.type == KEYDOWN and event.key == K_2 :
             weapon = 2
-        if event.type == KEYDOWN and event.key == K_SPACE and player_hp >0 and now-jump_start >JUMP_TIME + JUMP_COOLDOWN:
+        if event.type == KEYDOWN and event.key == K_SPACE and player_hp >0 and any(isinstance(e, Boss) for e in enemies) and now-jump_start > JUMP_TIME + JUMP_COOLDOWN:  
             jump_start = now
             jump_dir = player.direction
         if event.type == KEYDOWN and event.key in (K_r, K_RETURN) and popup_visible:
@@ -1035,7 +1053,7 @@ while running:
         player.move(mx,my, screen_border)
         for e in enemies:
             if isinstance(e, Boss):
-                if player.rect.colliderect(e.body) and not old.colliderect(e.body):
+                if player.rect.colliderect(e.body) and math.dist(player.rect.center, e.body.center) < math.dist(old.center, e.body.center):
                     player.rect = old
                     player.fpos.update(old.topleft)
                     break
@@ -1094,8 +1112,8 @@ while running:
 
     #inner = screen_border.inflate(-96,-96)
     #ok = [t for t in range(0,360,10) if inner.collidepoint(pygame.math.Vector2(player.rect.center) +pygame.math.Vector2(80,0).rotate(t) )]
-    
-    
+
+
     if not enemies and wave_pause ==0 and player_hp >0:
         wave_pause = now +1500
     if wave_pause and now >= wave_pause:
@@ -1172,6 +1190,12 @@ while running:
 
             if a.rect.center != before:
                 a.pos = pygame.math.Vector2(a.rect.center)
+
+    for b in [e for e in enemies if isinstance (e, Boss)]:
+        if not push_player_out(b.body):
+            b.rect.center = b.old_center
+            b.pos = pygame.math.Vector2(b.rect.center)
+            push_player_out(b.body)
 
 
     for a in enemies:
