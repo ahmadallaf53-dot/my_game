@@ -746,7 +746,7 @@ def katana_hit(now): # i had topchange this after I added the Boss
             hurt_enemy(e, KATANA_DAMAGE, now)
 
 MAX_ENEMIES = 8
-BOSS_ONLY = False
+BOSS_ONLY = True
 def spawn_wave(n):
     if BOSS_ONLY:
         boss = Boss("bamboo_idle.png", width //2 - 93 , 150)
@@ -1053,7 +1053,9 @@ while running:
         player.move(mx,my, screen_border)
         for e in enemies:
             if isinstance(e, Boss):
-                if player.rect.colliderect(e.body) and math.dist(player.rect.center, e.body.center) < math.dist(old.center, e.body.center):
+                box = e.body
+                #player can no longer walk into the boss . In case he is already deep inside of him(PAUSE), he can only move away
+                if player.rect.colliderect(box) and (not old.colliderect(box) or math.dist(player.rect.center, e.body.center) < math.dist(old.center, e.body.center)):
                     player.rect = old
                     player.fpos.update(old.topleft)
                     break
