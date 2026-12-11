@@ -26,7 +26,7 @@ master_volume = 0.5
 MUSIC_BASE=0.25
 _sounds = []
 
-def load_sound(path, base=1.0, gain =1.0):
+def load_sound(path, base=1.0):
     s = pygame.mixer.Sound(path)
     _sounds.append((s, base))
     s.set_volume(min(1.0, base*master_volume))
@@ -63,7 +63,7 @@ class Character:
 
         sheet = load(image_path)# load character sheet
         
-        #I really had difficulties with this part:
+        #I really had difficulties with this part :
 
         
         s = sheet.get_width() // 4 # the sheet is 4 frames wide, so s is the width and height of ONE FRAME in pixels
@@ -104,9 +104,6 @@ class Character:
             self.direction = 0 if dy > 0 else 1
         elif abs(dx) > abs(dy) * 1.3:
             self.direction = 3 if dx > 0 else 2 
-
-
-
 
         if dx or dy:
             self.frame_index += step
@@ -364,9 +361,10 @@ class Boss(Skeleton):
     CHARGE_FRAME_TIME =200
     ATTACK_FRAME_TIMES= (120,120,120,120, 450)
     QUAKE_FRAME = 4
+    QUAKE_GAP= 800
     phase = 1
 
-    def __init__(self, image_path,x,y, size=186, hp=4000,
+    def __init__(self, image_path,x,y, size=186, hp=100,
                  walk_path = "bamboo_walk.png", hit_path="Bamboo_Hit.png",
                  charge_path ="bamboo_charge.png", attack_path = "bamboo_attack.png"):
 
@@ -397,12 +395,24 @@ class Boss(Skeleton):
         self.state_start = 0
         self.quake_ready = False
         self.quake_done = True
+        self.quakes_left = 0
+        self.next_quake = 0
+
+        
     def attack_index(self, t):
         for i, d in enumerate(self.ATTACK_FRAME_TIMES):
             if t <d:
                 return i
             t-=d
         return len(self.ATTACK_FRAME_TIMES) -1
+
+    def quake_count(self):
+        ratio = self.hp / self.max_hp
+        if ratio <= 0.3:
+            return 3
+        elif ratio <= 0.6:
+            return 2
+        return 1
     def chase(self,target,now):
         if self.walking:
             to_goal = pygame.math.Vector2(width//2, height //2) - self.pos
@@ -424,10 +434,15 @@ class Boss(Skeleton):
                 if not self.quake_done and self.attack_index(t_state) >= self.QUAKE_FRAME:
                     self.quake_ready = True
                     self.quake_done = True
+                    self.quakes_left = self.quake_count() -1
+                    self.next_quake = now + self.QUAKE_GAP
                 if t_state >= sum(self.ATTACK_FRAME_TIMES):
                     self.state, self.state_start = "idle", now
 
         t = now - (self.hurt_until -200)
+        if self.quakes_left > 0 and now >= self.next_quake:
+            self.quake_ready = True
+            self.quakes_left -= 1
         if 0<= t<200:
             self.image = self.hit_frames[t*len(self.hit_frames) //200]
         elif self.walking:
@@ -555,7 +570,7 @@ bones = []
 hurt_until = 0
 
 last_shot = 0
-MAX_HP = 67
+MAX_HP = 1000
 player_hp = MAX_HP
 pygame.font.init()
 EXPLOSION_RADIUS=100
@@ -1054,7 +1069,7 @@ while running:
         for e in enemies:
             if isinstance(e, Boss):
                 box = e.body
-                #player can no longer walk into the boss . In case he is already deep inside of him(PAUSE), he can only move away
+                #player can no longer walk into the boss . In case he is already deep inside of him(PAUSE, that sounds freaky), he can only move away
                 if player.rect.colliderect(box) and (not old.colliderect(box) or math.dist(player.rect.center, e.body.center) < math.dist(old.center, e.body.center)):
                     player.rect = old
                     player.fpos.update(old.topleft)
