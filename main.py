@@ -361,7 +361,7 @@ class Boss(Skeleton):
     CHARGE_FRAME_TIME =200
     ATTACK_FRAME_TIMES= (120,120,120,120, 450)
     QUAKE_FRAME = 4
-    QUAKE_GAP= 800
+    QUAKE_GAP= 1100
     phase = 1
 
     def __init__(self, image_path,x,y, size=186, hp=100,
@@ -443,6 +443,7 @@ class Boss(Skeleton):
         if self.quakes_left > 0 and now >= self.next_quake:
             self.quake_ready = True
             self.quakes_left -= 1
+            self.next_quake = now + self.QUAKE_GAP
         if 0<= t<200:
             self.image = self.hit_frames[t*len(self.hit_frames) //200]
         elif self.walking:
