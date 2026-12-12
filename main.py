@@ -353,6 +353,7 @@ class NinjaBomber(Skeleton):
 
 class Boss(Skeleton):
     min_dist = 90
+    HIT_TIME = 1100
     IDLE_FRAME_TIME = 150
     WALK_FRAME_TIME = 80
     WALK_SPEED =2
@@ -439,13 +440,13 @@ class Boss(Skeleton):
                 if t_state >= sum(self.ATTACK_FRAME_TIMES):
                     self.state, self.state_start = "idle", now
 
-        t = now - (self.hurt_until -200)
+        t = now - (self.hurt_until- self.HIT_TIME)
         if self.quakes_left > 0 and now >= self.next_quake:
             self.quake_ready = True
             self.quakes_left -= 1
             self.next_quake = now + self.QUAKE_GAP
-        if 0<= t<200:
-            self.image = self.hit_frames[t*len(self.hit_frames) //200]
+        if 0<= t<self.HIT_TIME:
+            self.image = self.hit_frames[t*len(self.hit_frames) //self.HIT_TIME]
         elif self.walking:
             self.image = self.walk_frames[(now // self.WALK_FRAME_TIME)%len(self.walk_frames)]
         elif self.state == "charge":
@@ -687,7 +688,7 @@ def push_player_out(box):#fix for the bug where the player gets into the boss bo
 def hurt_enemy(e, dmg, now):
     global score 
     e.hp -= dmg
-    e.hurt_until =  now +200
+    e.hurt_until =  now +(Boss.HIT_TIME if isinstance (e,Boss)else 200)
     if isinstance(e, Ninja):
         hit_sound_monkey.play()
     elif isinstance(e, NinjaBomber):
