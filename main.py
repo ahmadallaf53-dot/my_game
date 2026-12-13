@@ -446,7 +446,12 @@ class Boss(Skeleton):
             self.quakes_left -= 1
             self.next_quake = now + self.QUAKE_GAP
         if 0<= t<self.HIT_TIME:
-            self.image = self.hit_frames[t*len(self.hit_frames) //self.HIT_TIME]
+            k = t / self.HIT_TIME
+            i = 1 if k < 0.6 else 2
+            self.image = self.hit_frames[i]
+
+        
+        
         elif self.walking:
             self.image = self.walk_frames[(now // self.WALK_FRAME_TIME)%len(self.walk_frames)]
         elif self.state == "charge":
