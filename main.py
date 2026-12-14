@@ -583,7 +583,7 @@ bones = []
 hurt_until = 0
 
 last_shot = 0
-MAX_HP = 1000
+MAX_HP = 100
 player_hp = MAX_HP
 pygame.font.init()
 EXPLOSION_RADIUS=100
@@ -608,7 +608,8 @@ AURA_LIGHT_HOT = (255, 110,70)
 aura_next_tick = 0
 aura_pulses = []
 aura_danger_level = 0.0
-
+AURA_R = AURA_RADIUS // PX
+AURA_S = AURA_R * 2 + 4
 
 EXPLOSION_FRAME_TIME = 70
 explosion_sheet = load("Explosion_SpriteSheet.png")
@@ -1115,8 +1116,14 @@ while running:
     jumping = player_hp > 0 and 0  <= now - jump_start < JUMP_TIME
     boss = next((e for e in enemies if isinstance(e, Boss)), None)
     if boss and boss.aura_active:
-        pygame.draw.circle(screen, AURA_DARK_SAFE, boss.body.center, AURA_RADIUS, 3)
-
+        
+        c = AURA_S // 2                                   
+        aura = pygame.Surface((AURA_S, AURA_S), pygame.SRCALPHA)
+        pygame.draw.circle(aura, (*AURA_LIGHT_SAFE, 255), (c, c), AURA_R, 1)
+        big = AURA_S * PX                                 
+        aura = pygame.transform.scale(aura, (big, big))   
+        bx, by = boss.body.center
+        screen.blit(aura, (bx - big // 2, by - big // 2))
         
 
     lift = 0
