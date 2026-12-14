@@ -601,7 +601,7 @@ AURA_WARN = 60
 AURA_DAMAGE = 13
 AURA_TICK = 800
 AURA_PULSE_TIME =500
-AURA_DARK_SAFE= (45,90,45)
+AURA_DARK_SAFE= (55,100,55)
 AURA_DARK_HOT = (140,20,20)
 AURA_LIGHT_SAFE = (150,190,80)
 AURA_LIGHT_HOT = (255, 110,70)
@@ -1113,6 +1113,12 @@ while running:
             t -= dur
         player.image = attack_animation[slash_dir_index][f]
     jumping = player_hp > 0 and 0  <= now - jump_start < JUMP_TIME
+    boss = next((e for e in enemies if isinstance(e, Boss)), None)
+    if boss and boss.aura_active:
+        pygame.draw.circle(screen, AURA_DARK_SAFE, boss.body.center, AURA_RADIUS, 3)
+
+        
+
     lift = 0
     if jumping:
         p = (now -jump_start) / JUMP_TIME
