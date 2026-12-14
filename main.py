@@ -6,9 +6,12 @@ import sys
 from pygame.locals import*
 import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+# in case there isnt a audio output device
+if not pygame.mixer.get_init():
+    os.environ["SDL_AUDIODRIVER"] = "dummy"
+    pygame.mixer.quit()
+    pygame.mixer.init()
 pygame.init()
-
-
 
 (width, height) = (900, 900)
 
@@ -768,7 +771,7 @@ def katana_hit(now): # i had topchange this after I added the Boss
             hurt_enemy(e, KATANA_DAMAGE, now)
 
 MAX_ENEMIES = 8
-BOSS_ONLY = True
+BOSS_ONLY = False
 def spawn_wave(n):
     if BOSS_ONLY:
         boss = Boss("bamboo_idle.png", width //2 - 93 , 150)
