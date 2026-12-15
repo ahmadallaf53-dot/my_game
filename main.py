@@ -598,8 +598,8 @@ EXPLOSION_DAMAGE = 8
 PUNCH_DAMAGE = 1
 AURA_RADIUS = 150
 AURA_WARN = 60
-AURA_DAMAGE = 13
-AURA_TICK = 800
+AURA_DAMAGE = 10
+AURA_TICK = 600
 AURA_PULSE_TIME =500
 AURA_DARK_SAFE= (55,100,55)
 AURA_DARK_HOT = (140,20,20)
@@ -1118,6 +1118,11 @@ while running:
         c = AURA_S // 2                                   
         aura = pygame.Surface((AURA_S, AURA_S), pygame.SRCALPHA)
         aura_danger_level = aura_danger(boss)
+        if aura_danger_level >= 1 and player_hp > 0 and not jumping and now >= aura_next_tick:
+            aura_next_tick = now + AURA_TICK
+            hurt_until = now + 200#
+            player_hp = max(0,player_hp - AURA_DAMAGE)
+            
         color = aura_mix(AURA_LIGHT_SAFE, AURA_LIGHT_HOT, aura_danger_level)
         pygame.draw.circle(aura, (*color, 255), (c,c), AURA_R, 1)
         big = AURA_S * PX                                 
