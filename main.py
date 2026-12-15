@@ -816,7 +816,8 @@ def spawn_wave(n):
 def reset_game():
     global player_hp, score, wave, wave_pause, dead_start, new_record
     global hurt_until, slash_start, slash_hit_done, last_shot, queued_swing, shake_until, current_music
-    global jump_start
+    global jump_start, aura_next_tick
+    aura_next_tick=0
     jump_start = -1000
     player_hp = MAX_HP
     shake_until = 0
@@ -1114,7 +1115,6 @@ while running:
     jumping = player_hp > 0 and 0  <= now - jump_start < JUMP_TIME
     boss = next((e for e in enemies if isinstance(e, Boss)), None)
     if boss and boss.aura_active:
-        
         c = AURA_S // 2                                   
         aura = pygame.Surface((AURA_S, AURA_S), pygame.SRCALPHA)
         aura_danger_level = aura_danger(boss)
@@ -1122,10 +1122,11 @@ while running:
             aura_next_tick = now + AURA_TICK
             hurt_until = now + 200#
             player_hp = max(0,player_hp - AURA_DAMAGE)
-            
+            impact_sound.play()
         color = aura_mix(AURA_LIGHT_SAFE, AURA_LIGHT_HOT, aura_danger_level)
         pygame.draw.circle(aura, (*color, 255), (c,c), AURA_R, 1)
-        big = AURA_S * PX                                 
+        big = AURA_S * PX   
+                              
         aura = pygame.transform.scale(aura, (big, big))   
         bx, by = boss.body.center
         screen.blit(aura, (bx - big // 2, by - big // 2))
@@ -1141,8 +1142,8 @@ while running:
         pygame.draw.ellipse(shaddow, (0,0,0,90), shaddow.get_rect())
         screen.blit(shaddow, shaddow.get_rect(center=(player.rect.centerx,player.rect.bottom )))
 
-    if player_hp <= 0:
-        
+    if player_hp <= 0 and dead_start is not None:
+        dead_start = now
         t = now - dead_start
         hit_total = len(hit_frames[0]) * HIT_FRAME_TIME
         if t < hit_total:
