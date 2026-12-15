@@ -12,9 +12,6 @@ if not pygame.mixer.get_init():
     os.environ["SDL_AUDIODRIVER"] = "dummy"
     pygame.mixer.quit()
     pygame.mixer.init()
-    print(pygame.mixer.get_init())
-    
-
 
 (width, height) = (900, 900)
 
@@ -1143,7 +1140,7 @@ while running:
         screen.blit(shaddow, shaddow.get_rect(center=(player.rect.centerx,player.rect.bottom )))
 
     if player_hp <= 0 and dead_start is not None:
-        dead_start = now
+        #dead_start = now
         t = now - dead_start
         hit_total = len(hit_frames[0]) * HIT_FRAME_TIME
         if t < hit_total:
