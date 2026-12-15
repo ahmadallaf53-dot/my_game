@@ -604,7 +604,7 @@ AURA_PULSE_TIME =500
 AURA_DARK_SAFE= (55,100,55)
 AURA_DARK_HOT = (140,20,20)
 AURA_LIGHT_SAFE = (150,190,80)
-AURA_LIGHT_HOT = (255, 110,70)
+AURA_LIGHT_HOT = (255, 30, 30)
 aura_next_tick = 0
 aura_pulses = []
 aura_danger_level = 0.0
@@ -625,6 +625,8 @@ def load_highscore():
     except(OSError, ValueError):
         return 0
     
+
+
 
 def save_highscore(value):
     try:
@@ -844,9 +846,6 @@ def reset_game():
     player.fpos.update(player.rect.topleft)
     player.pos.update(player.rect.center)
     
-#button_img = load("button.png")
-#_btn_chache = {}
-
 def draw_button(rect, text, mouse, active =True):
     hover = rect.collidepoint(mouse)
     if not active:
@@ -944,8 +943,7 @@ def main_menu():
         bobby = int(math.sin(t/400)*6)
         screen.blit(sand_bg, (0,0))
 
-        #ninja = pygame.transform.scale(player.frames[3][(t //120) %4], (160,160))
-        #screen.blit(ninja, ((t//6) %(width +320)-160, height -200))
+
 
         for i, walker in enumerate(menu_characters):
             frame = walker.frames[3][(t//120 + i) % 4]
@@ -1119,7 +1117,9 @@ while running:
         
         c = AURA_S // 2                                   
         aura = pygame.Surface((AURA_S, AURA_S), pygame.SRCALPHA)
-        pygame.draw.circle(aura, (*AURA_LIGHT_SAFE, 255), (c, c), AURA_R, 1)
+        aura_danger_level = aura_danger(boss)
+        color = aura_mix(AURA_LIGHT_SAFE, AURA_LIGHT_HOT, aura_danger_level)
+        pygame.draw.circle(aura, (*color, 255), (c,c), AURA_R, 1)
         big = AURA_S * PX                                 
         aura = pygame.transform.scale(aura, (big, big))   
         bx, by = boss.body.center
