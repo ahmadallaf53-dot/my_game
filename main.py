@@ -580,7 +580,7 @@ bones = []
 hurt_until = 0
 
 last_shot = 0
-MAX_HP = 12222222222222
+MAX_HP = 122
 player_hp = MAX_HP
 pygame.font.init()
 EXPLOSION_RADIUS=100
@@ -602,12 +602,11 @@ AURA_DARK_SAFE= (55,100,55)
 AURA_DARK_HOT = (140,20,20)
 AURA_LIGHT_SAFE = (150,190,80)
 AURA_LIGHT_HOT = (255, 30, 30)
-aura_next_tick = 0
 aura_pulses = []
 aura_danger_level = 0.0
 AURA_R = AURA_RADIUS // PX
 AURA_S = AURA_R * 2 + 4
-
+aura_next_tick = 0
 EXPLOSION_FRAME_TIME = 70
 explosion_sheet = load("Explosion_SpriteSheet.png")
 explosion_frames = [pygame.transform.scale(explosion_sheet.subsurface(i*40, 0,40,40),(240,240)) for i in range(9)]
@@ -814,6 +813,7 @@ def reset_game():
     global player_hp, score, wave, wave_pause, dead_start, new_record
     global hurt_until, slash_start, slash_hit_done, last_shot, queued_swing, shake_until, current_music
     global jump_start, aura_next_tick
+    
     aura_next_tick=0
     aura_pulses.clear()
     jump_start = -1000
@@ -1122,6 +1122,9 @@ while running:
             hurt_until = now + 200#
             player_hp = max(0,player_hp - AURA_DAMAGE)
             impact_sound.play()
+
+        if not aura_pulses:
+            aura_pulses.append(now)
         color = aura_mix(AURA_LIGHT_SAFE, AURA_LIGHT_HOT, aura_danger_level)
         for pt in aura_pulses[:]: # iterate over a copy, we remove entries inside the loop
             k = (now - pt) / AURA_PULSE_TIME # 0.0 = start to 1.0 = end
@@ -1130,12 +1133,12 @@ while running:
             elif int(AURA_R * k) > 0:
                     pygame.draw.circle(
                     aura,
-                    (*AURA_LIGHT_HOT, int(255 * (1 - k * k))),  
+                    (*color, int(255 * (1 - k * k))),  
                     (c, c),
                     int(AURA_R * k),
                     1,
                 )
-        pygame.draw.circle(aura, (*color , 255),(c,c), AURA_R, 1 )
+        
         pygame.draw.circle(aura, (*color, 255), (c,c), AURA_R, 1)
         big = AURA_S * PX   
                               
@@ -1170,9 +1173,6 @@ while running:
         screen.blit(img, img.get_rect(center =( player.rect.centerx, player.rect.centery - lift)))
     else:
         player.draw(screen, lift)
-
-    #inner = screen_border.inflate(-96,-96)
-    #ok = [t for t in range(0,360,10) if inner.collidepoint(pygame.math.Vector2(player.rect.center) +pygame.math.Vector2(80,0).rotate(t) )]
 
 
     if not enemies and wave_pause ==0 and player_hp >0:
