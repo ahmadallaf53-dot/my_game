@@ -368,7 +368,7 @@ class Boss(Skeleton):
     QUAKE_GAP= 1100
     phase = 1
 
-    def __init__(self, image_path,x,y, size=186, hp=100,
+    def __init__(self, image_path,x,y, size=186, hp=50,
                  walk_path = "bamboo_walk.png", hit_path="Bamboo_Hit.png",
                  charge_path ="bamboo_charge.png", attack_path = "bamboo_attack.png"):
 
@@ -580,7 +580,7 @@ bones = []
 hurt_until = 0
 
 last_shot = 0
-MAX_HP = 100
+MAX_HP = 12222222222222
 player_hp = MAX_HP
 pygame.font.init()
 EXPLOSION_RADIUS=100
@@ -815,6 +815,7 @@ def reset_game():
     global hurt_until, slash_start, slash_hit_done, last_shot, queued_swing, shake_until, current_music
     global jump_start, aura_next_tick
     aura_next_tick=0
+    aura_pulses.clear()
     jump_start = -1000
     player_hp = MAX_HP
     shake_until = 0
@@ -1116,18 +1117,32 @@ while running:
         aura = pygame.Surface((AURA_S, AURA_S), pygame.SRCALPHA)
         aura_danger_level = aura_danger(boss)
         if aura_danger_level >= 1 and player_hp > 0 and not jumping and now >= aura_next_tick:
+            aura_pulses.append(now)
             aura_next_tick = now + AURA_TICK
             hurt_until = now + 200#
             player_hp = max(0,player_hp - AURA_DAMAGE)
             impact_sound.play()
         color = aura_mix(AURA_LIGHT_SAFE, AURA_LIGHT_HOT, aura_danger_level)
+        for pt in aura_pulses[:]: # iterate over a copy, we remove entries inside the loop
+            k = (now - pt) / AURA_PULSE_TIME # 0.0 = start to 1.0 = end
+            if k >= 1:
+                aura_pulses.remove(pt)
+            elif int(AURA_R * k) > 0:
+                    pygame.draw.circle(
+                    aura,
+                    (*AURA_LIGHT_HOT, int(255 * (1 - k * k))),  
+                    (c, c),
+                    int(AURA_R * k),
+                    1,
+                )
+        pygame.draw.circle(aura, (*color , 255),(c,c), AURA_R, 1 )
         pygame.draw.circle(aura, (*color, 255), (c,c), AURA_R, 1)
         big = AURA_S * PX   
                               
         aura = pygame.transform.scale(aura, (big, big))   
         bx, by = boss.body.center
         screen.blit(aura, (bx - big // 2, by - big // 2))
-        
+
 
     lift = 0
     if jumping:
@@ -1422,7 +1437,7 @@ while running:
     pygame.display.flip()
     clock.tick(FPS) 
       
-if score >highscore: # added this for the case if someone does not loose but quit the game
+if score >highscore: # added this for the case if someone does not loose but quits the game
     save_highscore(score)
   
   
