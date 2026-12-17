@@ -723,18 +723,25 @@ def hurt_enemy(e, dmg, now):
             particles.append([pygame.math.Vector2(e.rect.center), v, random.randint(20,40), random.choice(colors)])
         enemies.remove(e)
 
-def aura_snap(v):
-    return int(v) // PX*PX
+# RIP aura snap you didnt deserve your fate :(
+#def aura_snap(v): 
+    #return int(v) // PX*PX
+
 def aura_mix(a,b,t):
     return tuple(int(a[i]+ (b[i] -a[i]) *t)for i in range(3))
 def aura_danger(boss):
     d = math.dist(player.rect.center, boss.body.center) -player.rect.width /2
     return max(0.0, min(1.0, (AURA_RADIUS + AURA_WARN -d ) / AURA_WARN))
+DEFLECT_COUNT = 8
+DEFLECT_COLORS = [(240, 240,220), (170,200,100)]
 def deflect_fx(pos):
-    for _ in range(8):
-        v = pygame.math.Vector2(random.uniform(1,4), 0).rotate(random.uniform(0,360))
-        particles.append([pygame.math.Vector2(pos), v, random.randint(10,20),
-                          random.choice([(240,240,220), (170,200,100)])])
+    for _ in range(DEFLECT_COUNT):
+        speed = random.uniform(1,4)
+        angle = random.uniform(0,360) 
+        movement = pygame.math.Vector2(speed,0).rotate(angle)
+        lasting = random.randint(10,20)
+        color = random.choice(DEFLECT_COLORS)
+        particles.append([pygame.math.Vector2(pos), movement,  lasting, color])
 def katana_swing(aim, now):
     global slash_start, slash_dir, slash_dir_index , slash_hit_done  
     d = pygame.math.Vector2(aim) - player.rect.center
@@ -1323,6 +1330,10 @@ while running:
 
     for sh in shurikens[:]:
         sh.update()
+        if boss and boss.aura_active and math.dist(sh.rect.center, boss.body.center) <= AURA_RADIUS:
+            deflect_fx(sh.rect.center)
+            shurikens.remove(sh)
+            continue
         hit = sh.rect.collidelist([getattr(e, "body", e.rect)  for e in enemies])
 
         if hit != -1:
