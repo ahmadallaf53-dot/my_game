@@ -580,7 +580,7 @@ bones = []
 hurt_until = 0
 
 last_shot = 0
-MAX_HP = 122
+MAX_HP = 12222222222222222222222
 player_hp = MAX_HP
 pygame.font.init()
 EXPLOSION_RADIUS=100
@@ -737,7 +737,7 @@ DEFLECT_COLORS = [(240, 240,220), (170,200,100)]
 def deflect_fx(pos):
     for _ in range(DEFLECT_COUNT):
         speed = random.uniform(1,4)
-        angle = random.uniform(0,360) 
+        angle = random.uniform(0,180) 
         movement = pygame.math.Vector2(speed,0).rotate(angle)
         lasting = random.randint(10,20)
         color = random.choice(DEFLECT_COLORS)
@@ -1287,9 +1287,7 @@ while running:
             img = pygame.transform.rotate(fx_frame(i, fx[3]), -fx[2])
             screen.blit(img, img.get_rect(center=fx[0]))
 
-    #if t_slash < KATANA_TIME:
-        #img = pygame.transform.rotate(slash_img, -slash_dir.as_polar()[1])
-       # screen.blit(img, img.get_rect(center=player.rect.center + slash_dir * 60))
+
     for e in enemies:
         
         if player_hp > 0 and type(e) is Skeleton and now > e.next_throw and math.dist(e.rect.center, player.rect.center) < e.attack_range + 40:
@@ -1328,12 +1326,17 @@ while running:
             screen.blit(heart, heart.get_rect(center=rect.center))
 
 
+
+
     for sh in shurikens[:]:
         sh.update()
-        if boss and boss.aura_active and math.dist(sh.rect.center, boss.body.center) <= AURA_RADIUS:
+        player_in_aura = aura_danger_level >= 1
+        if (boss and boss.aura_active and not player_in_aura
+            and math.dist(sh.rect.center, boss.body.center)<=AURA_RADIUS):
             deflect_fx(sh.rect.center)
             shurikens.remove(sh)
             continue
+
         hit = sh.rect.collidelist([getattr(e, "body", e.rect)  for e in enemies])
 
         if hit != -1:
